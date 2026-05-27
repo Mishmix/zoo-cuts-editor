@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зоопарк — резы для монтажа</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body {
+    margin: 0;
+    background: #0f1115;
+    color: #e8ebf0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection { background: #d4a57433; color: #fff; }
+
+  .header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15, 17, 21, 0.92);
+    backdrop-filter: saturate(140%) blur(8px);
+    -webkit-backdrop-filter: saturate(140%) blur(8px);
+    border-bottom: 1px solid #1c2030;
+    padding: 18px 24px;
+  }
+  .header-inner {
+    max-width: 960px; margin: 0 auto;
+    display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap;
+  }
+  .header h1 {
+    margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+    color: #e8ebf0;
+  }
+  .header h1 .sub { color: #8b92a3; font-weight: 400; margin-left: 8px; }
+  .stats { display: flex; gap: 18px; font-size: 14px; color: #8b92a3; }
+  .stats b { color: #e8ebf0; font-weight: 500; }
+  .stats .progress { color: #d4a574; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 28px 24px 96px; }
+
+  .rule {
+    border: 1px solid #24293a;
+    background: #161922;
+    border-left: 3px solid #d4a574;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 28px;
+    font-size: 15px;
+    color: #c8cdd9;
+  }
+  .rule strong { color: #e8ebf0; font-weight: 600; }
+  .rule p { margin: 0; }
+  .rule p + p { margin-top: 4px; color: #8b92a3; }
+
+  .filters {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding: 12px;
+    border: 1px solid #1c2030;
+    border-radius: 10px;
+    background: #131620;
+  }
+  .filters input[type="search"] {
+    flex: 1; min-width: 200px;
+    background: #0f1115; color: #e8ebf0;
+    border: 1px solid #24293a; border-radius: 8px;
+    padding: 10px 14px;
+    font: inherit; font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .filters input[type="search"]:focus { border-color: #3a4257; }
+  .filters input[type="search"]::placeholder { color: #5a6377; }
+  .seg {
+    display: inline-flex; border: 1px solid #24293a; border-radius: 8px; overflow: hidden;
+  }
+  .seg button {
+    border: 0; background: transparent; color: #8b92a3;
+    padding: 9px 14px; font: inherit; font-size: 13px;
+    cursor: pointer;
+    border-right: 1px solid #24293a;
+    transition: background 0.12s, color 0.12s;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { color: #e8ebf0; }
+  .seg button.active {
+    background: #d4a574; color: #1a1410; font-weight: 500;
+  }
+  .toggle-done {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #8b92a3; cursor: pointer; user-select: none;
+    padding: 6px 8px; border-radius: 6px;
+  }
+  .toggle-done:hover { color: #e8ebf0; }
+  .toggle-done input {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border: 1px solid #3a4257; border-radius: 4px;
+    background: #0f1115; cursor: pointer; margin: 0;
+    position: relative; transition: all 0.12s;
+  }
+  .toggle-done input:checked {
+    background: #d4a574; border-color: #d4a574;
+  }
+  .toggle-done input:checked::after {
+    content: ""; position: absolute; left: 4px; top: 1px;
+    width: 5px; height: 9px;
+    border: solid #1a1410; border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 14px; }
+  .hide-done .card.done { display: none !important; }
+
+  .card {
+    display: flex; gap: 18px;
+    background: #161922;
+    border: 1px solid #24293a;
+    border-radius: 10px;
+    padding: 22px 26px;
+    transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.2s ease;
+  }
+  .card:hover { border-color: #3a4257; transform: translateY(-1px); }
+  .card.done { opacity: 0.42; border-color: #1c2030; }
+  .card.done:hover { transform: none; }
+  .card.hidden { display: none; }
+
+  .card-check {
+    flex-shrink: 0; padding-top: 4px;
+  }
+  .card-check input {
+    appearance: none; -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border: 1.5px solid #3a4257; border-radius: 6px;
+    background: #0f1115; cursor: pointer; margin: 0;
+    position: relative; transition: all 0.15s;
+  }
+  .card-check input:hover { border-color: #5a6377; }
+  .card-check input:checked {
+    background: #d4a574; border-color: #d4a574;
+  }
+  .card-check input:checked::after {
+    content: ""; position: absolute; left: 6px; top: 2px;
+    width: 6px; height: 12px;
+    border: solid #1a1410; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .card-content { flex: 1; min-width: 0; }
+  .meta-row {
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .timecode {
+    font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 22px; font-weight: 500; color: #e8ebf0;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .timecode .arrow { color: #5a6377; margin: 0 4px; }
+  .dur {
+    font-size: 13px; color: #8b92a3;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 9px; border-radius: 5px;
+    margin-left: auto;
+  }
+  .badge-must { background: #3a2018; color: #e89a85; }
+  .badge-should { background: #1f2532; color: #a8b3c8; }
+
+  .card h3 {
+    margin: 0 0 8px; font-size: 17px; font-weight: 600;
+    color: #e8ebf0; letter-spacing: -0.005em;
+  }
+  .card p {
+    margin: 0 0 14px; font-size: 14.5px; line-height: 1.55;
+    color: #b8bfcc;
+  }
+  .reason {
+    color: #8b92a3; font-style: normal; font-weight: 500; font-size: 13px;
+    margin-right: 4px;
+  }
+
+  .copy-btn {
+    background: transparent; border: 1px solid #2a3046; color: #8b92a3;
+    font: inherit; font-size: 13px;
+    padding: 7px 12px; border-radius: 6px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.15s ease;
+  }
+  .copy-btn:hover { border-color: #d4a574; color: #d4a574; }
+  .copy-btn.copied { border-color: #6b8b5a; color: #a3c590; }
+
+  .keep-section {
+    margin-top: 56px;
+    border-top: 1px solid #1c2030;
+    padding-top: 32px;
+  }
+  details.keep {
+    background: #131620;
+    border: 1px solid #24293a;
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+  }
+  details.keep summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 24px;
+    font-size: 15px; font-weight: 500; color: #e8ebf0;
+    display: flex; align-items: center; gap: 10px;
+    user-select: none;
+  }
+  details.keep summary::-webkit-details-marker { display: none; }
+  details.keep summary::before {
+    content: "›"; font-size: 20px; color: #8b92a3;
+    transition: transform 0.2s ease; line-height: 0.8;
+    transform: translateY(-1px);
+  }
+  details.keep[open] summary::before { transform: rotate(90deg) translateX(-1px); }
+  details.keep summary .count { color: #8b92a3; font-weight: 400; font-size: 13px; }
+  .keep-list {
+    padding: 0 24px 22px;
+    margin: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    border-top: 1px solid #1c2030;
+    padding-top: 18px;
+  }
+  .keep-list li {
+    display: flex; gap: 14px; align-items: baseline;
+    font-size: 14px;
+    padding: 4px 0;
+  }
+  .keep-list .keep-tc {
+    font-family: 'JetBrains Mono', 'SF Mono', monospace;
+    font-size: 13px; color: #d4a574;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0; min-width: 56px;
+  }
+  .keep-list .keep-desc { color: #b8bfcc; line-height: 1.5; }
+
+  .empty {
+    text-align: center; padding: 60px 24px;
+    color: #5a6377; font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    main { padding: 20px 16px 80px; }
+    .header { padding: 14px 16px; }
+    .header-inner { gap: 10px 18px; }
+    .stats { gap: 14px; font-size: 13px; }
+    .card { padding: 18px 20px; gap: 14px; }
+    .timecode { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <h1>Зоопарк <span class="sub">— резы для монтажа</span></h1>
+    <div class="stats">
+      <span>Исходник: <b>1 ч 40 мин</b></span>
+      <span>После резов: <b>~40 мин</b></span>
+      <span class="progress" id="progress"><b id="done-count">0</b> из <b id="total-count">45</b> отмечено</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="rule">
+    <p><strong>Режем только то, что в списке ниже.</strong> Всё остальное — не трогаем.</p>
+    <p>Если сомневаешься — оставляй.</p>
+  </section>
+
+  <section class="filters" aria-label="Фильтры">
+    <input type="search" id="search" placeholder="Поиск по описанию…" autocomplete="off" spellcheck="false">
+    <div class="seg" role="tablist">
+      <button data-filter="all" class="active">Все</button>
+      <button data-filter="must">Must</button>
+      <button data-filter="should">Should</button>
+    </div>
+    <label class="toggle-done">
+      <input type="checkbox" id="hide-done">
+      Скрыть отмеченные
+    </label>
+  </section>
+
+  <section class="cards" id="cards"></section>
+  <div id="empty" class="empty" style="display:none">Ничего не найдено.</div>
+
+  <section class="keep-section">
+    <details class="keep">
+      <summary>
+        Что нельзя трогать ни в каком случае <span class="count">— 52 моментов</span>
+      </summary>
+      <ul class="keep-list" id="keep-list"></ul>
+    </details>
+  </section>
+</main>
+
+<script>
+const CUTS = [{"idx": 1, "start": "01:41", "end": "02:47", "duration_text": "1 мин 6 сек", "priority": "must", "title": "Расчистка территории и установка окантовки вольеров", "body": "Расчистка территории и установка окантовки вольеров (монтажный пропуск 'A moments later'). <em class=\"reason\">Причина:</em> Рутина зачистки/копки между двумя сценами без новых событий — повтор подготовительной стройки.", "copy_text": "01:41 — 02:47"}, {"idx": 2, "start": "03:32", "end": "04:30", "duration_text": "58 сек", "priority": "should", "title": "Повторные попытки покормить слонов листьями и поход к…", "body": "Повторные попытки покормить слонов листьями и поход к кенгуру через реку. <em class=\"reason\">Причина:</em> Повтор механики кормления (та же, что в 0:38-1:05), затянутая транспортировка.", "copy_text": "03:32 — 04:30"}, {"idx": 3, "start": "05:01", "end": "05:36", "duration_text": "35 сек", "priority": "must", "title": "Очередной перебор листьев и сена для слонов и кенгуру —…", "body": "Очередной перебор листьев и сена для слонов и кенгуру — снова не едят. <em class=\"reason\">Причина:</em> Третий повтор механики 'не едят корм' плюс мусорная реакция на крипера.", "copy_text": "05:01 — 05:36"}, {"idx": 4, "start": "08:01", "end": "08:53", "duration_text": "52 сек", "priority": "must", "title": "Ночные мусорные реакции на зомби/скелетов/скорпионов и сон…", "body": "Ночные мусорные реакции на зомби/скелетов/скорпионов и сон до рассвета. <em class=\"reason\">Причина:</em> Мусорные реакции в темноте на мобов, скорпион появляется и тут же умирает без сюжета.", "copy_text": "08:01 — 08:53"}, {"idx": 5, "start": "10:01", "end": "11:19", "duration_text": "1 мин 18 сек", "priority": "must", "title": "Достройка забора", "body": "Достройка забора, голосование за стену с шипами, ночная стройка под дождём. <em class=\"reason\">Причина:</em> Затянутая стройка ночью, обсуждение декора стены, мусорные реакции на скелетов.", "copy_text": "10:01 — 11:19"}, {"idx": 6, "start": "11:33", "end": "12:18", "duration_text": "45 сек", "priority": "should", "title": "Установка стёкол и окон в вольере слонов", "body": "Установка стёкол и окон в вольере слонов, разговор о навесе от дождя. <em class=\"reason\">Причина:</em> Долгое обсуждение декора/интерьера вольера, низкая динамика.", "copy_text": "11:33 — 12:18"}, {"idx": 7, "start": "13:25", "end": "14:31", "duration_text": "1 мин 6 сек", "priority": "must", "title": "Маневры по запиранию зоокипера в вольер слонов", "body": "Маневры по запиранию зоокипера в вольер слонов, страхи о криперах. <em class=\"reason\">Причина:</em> Затянутая возня с NPC после первого знакомства, повторяющиеся 'подожди-подожди'.", "copy_text": "13:25 — 14:31"}, {"idx": 8, "start": "14:54", "end": "15:29", "duration_text": "35 сек", "priority": "should", "title": "Покупки рыбьего корма", "body": "Покупки рыбьего корма, сачка и клетки у зоокипера. <em class=\"reason\">Причина:</em> Затянутая покупка ненужных предметов, обсуждение бесполезной клетки.", "copy_text": "14:54 — 15:29"}, {"idx": 9, "start": "17:23", "end": "18:08", "duration_text": "45 сек", "priority": "should", "title": "Именование Бориса и Анюты", "body": "Именование Бориса и Анюты, шутки про солидного парня и машину. <em class=\"reason\">Причина:</em> Затянутый разговор про NPC-пару, повторяющиеся бирки/именования.", "copy_text": "17:23 — 18:08"}, {"idx": 10, "start": "18:21", "end": "20:06", "duration_text": "1 мин 45 сек", "priority": "should", "title": "Посадка саженцев акации", "body": "Посадка саженцев акации, ночёвка, болтовня про лам в клетке. Расстановка поилки, повтор посадки акации, скип ночи. Декор слонячьего вольера: сено, прудик, рассуждения о купании. Создание пруда и теньков для слонов, размышления о купании. <em class=\"reason\">Причина:</em> Рутина озеленения и декора вольера, ночной…", "copy_text": "18:21 — 20:06"}, {"idx": 11, "start": "20:21", "end": "21:13", "duration_text": "52 сек", "priority": "should", "title": "Походы за изумрудами", "body": "Походы за изумрудами, общение с NPC, покупка непонятного корма. Покупка непонятного красного предмета у Анюты, попытка разобраться что это. <em class=\"reason\">Причина:</em> Хождение за ресурсами без новых событий. Затянутая покупка перед раскрытием механики корма (важная часть начинается с 21:13).", "copy_text": "20:21 — 21:13"}, {"idx": 12, "start": "21:38", "end": "23:02", "duration_text": "1 мин 24 сек", "priority": "must", "title": "Ночной скип на боковую перед новой сценой", "body": "Ночной скип на боковую перед новой сценой. Скип ночи, переход к кенгуру, имена и постройка загона. Постройка загона кенгуру: акация, поилка, сено, проверка корма. <em class=\"reason\">Причина:</em> Короткий, но это мусорный ночной переход. Рутина перехода между сценами, скип ночи без событий.", "copy_text": "21:38 — 23:02"}, {"idx": 13, "start": "23:36", "end": "24:04", "duration_text": "28 сек", "priority": "should", "title": "Крафт плюшевых кенгуру для входа", "body": "Крафт плюшевых кенгуру для входа. <em class=\"reason\">Причина:</em> Повтор механики плюшевых игрушек, которая будет показана еще раз.", "copy_text": "23:36 — 24:04"}, {"idx": 14, "start": "25:01", "end": "29:35", "duration_text": "4 мин 34 сек", "priority": "must", "title": "Кормление орлов", "body": "Кормление орлов, один не захотел, нужно еще корма. Сбор изумрудов, покупки разного корма у NPC, ломка машины. Установка кормушки для слонов, общение Анюты со слонами. Попытка покормить орлов (не голодные), освещение зоопарка ночью от мобов. Постройка входа, дорожек грибосветом и каменными кирпичами. Освещение…", "copy_text": "25:01 — 29:35"}, {"idx": 15, "start": "30:17", "end": "31:24", "duration_text": "1 мин 7 сек", "priority": "should", "title": "Попытка покормить орлов снова", "body": "Попытка покормить орлов снова, не голодные. Замена низких деревьев на высокие в орлином вольере, посадка игрушек орла. <em class=\"reason\">Причина:</em> Повтор попытки кормления (уже показано в 27:16). Рутина декора, повтор механики плюшевых игрушек.", "copy_text": "30:17 — 31:24"}, {"idx": 16, "start": "33:51", "end": "35:35", "duration_text": "1 мин 44 сек", "priority": "should", "title": "Имена крокодилам", "body": "Имена крокодилам, начало стройки загона. Постройка загона крокодилам: тропические деревья, бассейн, листва. Заселение крокодилов, проверка корма, реакции на укусы мобов ночью. <em class=\"reason\">Причина:</em> Имена даются всем животным — однотипный паттерн, можно сократить. Повтор механики стройки вольера, рутина…", "copy_text": "33:51 — 35:35"}, {"idx": 17, "start": "36:28", "end": "37:45", "duration_text": "1 мин 17 сек", "priority": "should", "title": "Постройка загона для скелет-лошадей из костей", "body": "Постройка загона для скелет-лошадей из костей. Декор вольера скелет-лошадей: сакура, озеро, имена, двери. <em class=\"reason\">Причина:</em> Рутинная стройка вольера, повтор паттерна. Повтор паттерна декора и наименования.", "copy_text": "36:28 — 37:45"}, {"idx": 18, "start": "39:27", "end": "40:33", "duration_text": "1 мин 6 сек", "priority": "should", "title": "Рассвет", "body": "Рассвет, рассуждения о виде, посадка деревьев жирафам. Любование рассветом и обсуждение размера вольера жирафов. Декорирование вольера жирафов травой и водой. Травы, эндермен, поилка жирафам. <em class=\"reason\">Причина:</em> Рутина декора и рассуждения, повтор стройки вольера. Низко-динамичная рутина, рефлексия…", "copy_text": "39:27 — 40:33"}, {"idx": 19, "start": "40:59", "end": "42:12", "duration_text": "1 мин 13 сек", "priority": "must", "title": "Объяснение двух дверей в вольере жирафов", "body": "Объяснение двух дверей в вольере жирафов. Двери в вольер жирафов, плюшевые игрушки жирафов. Показ плюшевых игрушек жирафа — двух фигурок. Покупка машины и обсуждение освобождения работников. <em class=\"reason\">Причина:</em> Техническое отступление, не двигает сюжет. Повтор механики плюшевых игрушек (третий раз).", "copy_text": "40:59 — 42:12"}, {"idx": 20, "start": "42:31", "end": "44:06", "duration_text": "1 мин 35 сек", "priority": "must", "title": "Попытка купить нового NPC-работника", "body": "Попытка купить нового NPC-работника, попадаются повторы Моника/Борис. Заселение туканов в вольер, раздача имён. <em class=\"reason\">Причина:</em> Затянутая покупка зоокипера с повторами, аналогичный сюжет повторяется позже на 49:32-50:23. Повтор механики заселения и именования, ранее показывалось с жирафами.", "copy_text": "42:31 — 44:06"}, {"idx": 21, "start": "45:17", "end": "48:02", "duration_text": "2 мин 45 сек", "priority": "must", "title": "Перебор разных видов мяса/корма для обезьян и ленивца", "body": "Перебор разных видов мяса/корма для обезьян и ленивца. Размещение животных по лодкам, рутинная транспортировка. Длинные поиски обезьян ночью с зомби в фоне, ловля лемуров. Перецепка лемуров и обезьян, возвращение домой. <em class=\"reason\">Причина:</em> Повтор механики перебора корма — встречается позже с…", "copy_text": "45:17 — 48:02"}, {"idx": 22, "start": "48:21", "end": "50:18", "duration_text": "1 мин 57 сек", "priority": "should", "title": "Расселение обезьян", "body": "Расселение обезьян, проблемы со скорпионами. Установка стекла для обзора, добыча дерева. Покупка изумрудов, кормушки, попытка купить 4-го зоокипера. <em class=\"reason\">Причина:</em> Рутинное заселение, повтор механики. Рутинная стройка, не двигает сюжет.", "copy_text": "48:21 — 50:18"}, {"idx": 23, "start": "50:48", "end": "51:12", "duration_text": "24 сек", "priority": "should", "title": "Перебор корма для обезьян", "body": "Перебор корма для обезьян, приручение. <em class=\"reason\">Причина:</em> Повтор механики перебора корма для приручения.", "copy_text": "50:48 — 51:12"}, {"idx": 24, "start": "51:25", "end": "52:33", "duration_text": "1 мин 8 сек", "priority": "should", "title": "Появление кузнечиков/тарантулов ночью", "body": "Появление кузнечиков/тарантулов ночью, обсуждение зачем нужны скорпионы. Стройка деревьев и лиан для обезьян. <em class=\"reason\">Причина:</em> Низко-динамичная ночная сцена, мусорные реакции на новых мобов без сюжета. Рутинная декорация вольера.", "copy_text": "51:25 — 52:33"}, {"idx": 25, "start": "53:24", "end": "57:49", "duration_text": "4 мин 25 сек", "priority": "should", "title": "Декорация травой/цветами", "body": "Декорация травой/цветами, обезьяны неактивные. Сцена с курицей, кенгуру, ленивая ночёвка с крипером. Обход территории Анютой, подготовка деревьев для ленивцев. Установка двери, крафт игрушки обезьяны. Заселение лемуров и ленивцев, дача имён лень/пень. Освещение факелами, обживание ленивцев. Именование обезьян…", "copy_text": "53:24 — 57:49"}, {"idx": 26, "start": "60:18", "end": "61:48", "duration_text": "1 мин 30 сек", "priority": "must", "title": "Ночные блуждания", "body": "Ночные блуждания, зомби-скелеты в фоне. Ночные блуждания, мусорные реакции на зомби/скелетов в темноте. Поиск зебр, ночные зомби и собаки нападают. Приручение волков-вурдолаков мясом, повтор механики приручения. <em class=\"reason\">Причина:</em> Мусорные реакции на ночных мобов. Бессюжетная ночная сцена с мобами,…", "copy_text": "60:18 — 61:48"}, {"idx": 27, "start": "63:05", "end": "63:50", "duration_text": "45 сек", "priority": "must", "title": "Расстановка деревьев", "body": "Расстановка деревьев, поилок, когтеточек, освещения в вольере львов. <em class=\"reason\">Причина:</em> Низко-динамичная рутина обустройства, повторяется для всех вольеров.", "copy_text": "63:05 — 63:50"}, {"idx": 28, "start": "65:00", "end": "66:30", "duration_text": "1 мин 30 сек", "priority": "must", "title": "Заселение зебр", "body": "Заселение зебр, обсуждение биома и обустройство вольера. Постройка вольера для волков-шакалов: стены, стёкла, деревья. <em class=\"reason\">Причина:</em> Рутина заселения и декора, повторяется для каждого животного. Рутина стройки вольера, аналогично предыдущим.", "copy_text": "65:00 — 66:30"}, {"idx": 29, "start": "66:55", "end": "67:30", "duration_text": "35 сек", "priority": "should", "title": "Перебор разных кормов для фламинго", "body": "Перебор разных кормов для фламинго (зелёное, розовое, жёлтое, синее). <em class=\"reason\">Причина:</em> Затянутый перебор корма, оставить короткую версию с финальным синим.", "copy_text": "66:55 — 67:30"}, {"idx": 30, "start": "68:55", "end": "70:42", "duration_text": "1 мин 47 сек", "priority": "should", "title": "Приручение дельфинов синим кормом", "body": "Приручение дельфинов синим кормом, повтор механики кормления. Попытка летать на дельфине, он умирает на суше. Призыв к лайкам и подпискам, упоминание болезни. <em class=\"reason\">Причина:</em> Повтор той же механики что и с фламинго (синий корм для морских). Затянутая бессюжетная сцена с неработающей механикой.", "copy_text": "68:55 — 70:42"}, {"idx": 31, "start": "72:40", "end": "73:35", "duration_text": "55 сек", "priority": "should", "title": "Описание сифак через книжечку", "body": "Описание сифак через книжечку, обсуждение лемуров, гибель одной от кактуса. <em class=\"reason\">Причина:</em> Затянутое инфо-объяснение и обсуждение характеристик.", "copy_text": "72:40 — 73:35"}, {"idx": 32, "start": "74:45", "end": "75:30", "duration_text": "45 сек", "priority": "must", "title": "Постройка маленького домика для ласок", "body": "Постройка маленького домика для ласок: размещение, отвязывание. <em class=\"reason\">Причина:</em> Низко-динамичная рутина стройки, повторяется в части.", "copy_text": "74:45 — 75:30"}, {"idx": 33, "start": "75:55", "end": "76:30", "duration_text": "35 сек", "priority": "should", "title": "Постройка домика для панд из бамбука с лаймовым стеклом", "body": "Постройка домика для панд из бамбука с лаймовым стеклом. <em class=\"reason\">Причина:</em> Рутина стройки вольера, аналогично остальным.", "copy_text": "75:55 — 76:30"}, {"idx": 34, "start": "76:45", "end": "77:30", "duration_text": "45 сек", "priority": "must", "title": "Обустройство вольера панд", "body": "Обустройство вольера панд: деревья, бамбук, трава, вода, фрукты. <em class=\"reason\">Причина:</em> Низко-динамичный декор, повторяющийся паттерн обустройства.", "copy_text": "76:45 — 77:30"}, {"idx": 35, "start": "78:30", "end": "80:25", "duration_text": "1 мин 55 сек", "priority": "must", "title": "Обсуждение оставшихся животных", "body": "Обсуждение оставшихся животных, размышления о вольерах и носорогах. Обзор оставшихся вольеров и животных, рассуждения вслух. Обустройство вольера фламинго: розовые деревья, озеро, мох, кувшинки. Декор озера для фламинго: мох, костная мука, водоросли. <em class=\"reason\">Причина:</em> Затянутое перечисление без…", "copy_text": "78:30 — 80:25"}, {"idx": 36, "start": "81:00", "end": "81:40", "duration_text": "40 сек", "priority": "should", "title": "Постройка купола из листвы для фламинго", "body": "Постройка купола из листвы для фламинго. <em class=\"reason\">Причина:</em> Рутина мелких блоков, типовая стройка.", "copy_text": "81:00 — 81:40"}, {"idx": 37, "start": "82:18", "end": "83:31", "duration_text": "1 мин 13 сек", "priority": "must", "title": "Долгое обустройство домика зоокиперов", "body": "Долгое обустройство домика зоокиперов: крыша, кровати, стол, стул, ковры, котёл. <em class=\"reason\">Причина:</em> Затянутая декор-рутина интерьера, можно свернуть в один быстрый монтажный показ.", "copy_text": "82:18 — 83:31"}, {"idx": 38, "start": "84:08", "end": "85:08", "duration_text": "1 мин", "priority": "must", "title": "Постройка вольера для обезьян", "body": "Постройка вольера для обезьян: стекло, песок, деревья, миксы биомов. <em class=\"reason\">Причина:</em> Повтор уже виденной механики постройки вольера, обезьяны не новая механика.", "copy_text": "84:08 — 85:08"}, {"idx": 39, "start": "85:32", "end": "86:11", "duration_text": "39 сек", "priority": "should", "title": "Рассуждения про усталость", "body": "Рассуждения про усталость, ресурсы и как добывает дерево за кадром. <em class=\"reason\">Причина:</em> Самометаразговор не двигает сюжет, плюс кадры пустой общаги.", "copy_text": "85:32 — 86:11"}, {"idx": 40, "start": "87:15", "end": "87:36", "duration_text": "21 сек", "priority": "should", "title": "Приручение второго медведя стейком", "body": "Приручение второго медведя стейком. <em class=\"reason\">Причина:</em> Повтор только что показанной механики приручения медведя.", "copy_text": "87:15 — 87:36"}, {"idx": 41, "start": "87:47", "end": "88:18", "duration_text": "31 сек", "priority": "must", "title": "Хождения в темноте за медведями", "body": "Хождения в темноте за медведями, зомби, ой-ой реакции. <em class=\"reason\">Причина:</em> Мусорные ночные реакции на мобов, бессюжетная беготня в темноте.", "copy_text": "87:47 — 88:18"}, {"idx": 42, "start": "88:31", "end": "89:11", "duration_text": "40 сек", "priority": "must", "title": "Приручение леопарда мясом", "body": "Приручение леопарда мясом, поиск ещё леопардов. <em class=\"reason\">Причина:</em> Повтор механики приручения мясом, та же что у медведей.", "copy_text": "88:31 — 89:11"}, {"idx": 43, "start": "89:50", "end": "94:30", "duration_text": "4 мин 40 сек", "priority": "must", "title": "Собирание потерянных пингвинов и медведей", "body": "Собирание потерянных пингвинов и медведей, путаница, поиск ресурсов. Постройка иглу из снега для медведей. Заселение медведей, не помещаются в дверь, именование. Перемещение спальни ведущей в общагу, обсуждение свободных вольеров. Заселение снежных леопардов в снежный домик с лесом внутри. Постройка ледяного…", "copy_text": "89:50 — 94:30"}, {"idx": 44, "start": "94:42", "end": "95:12", "duration_text": "30 сек", "priority": "should", "title": "Именование пингвинов", "body": "Именование пингвинов, размещение еды, переезд в общагу. <em class=\"reason\">Причина:</em> Рутина именования и расселения, мы уже видели это сегодня.", "copy_text": "94:42 — 95:12"}, {"idx": 45, "start": "95:55", "end": "98:28", "duration_text": "2 мин 33 сек", "priority": "must", "title": "Поиск дополнительных расцветок панд", "body": "Поиск дополнительных расцветок панд, разговоры про корм, сбор мха. Постройка вольера для оранжевых панд с озером, цветами, деревьями. <em class=\"reason\">Причина:</em> Затянутый поиск ресурсов и обсуждение расцветок, повтор механики приручения. Повтор той же механики декора вольера, уже видели у обычных панд.", "copy_text": "95:55 — 98:28"}];
+const KEEPS = [{"timecode": "00:15", "description": "Первое появление слонов — вау-реакция и знакомство с расцветками"}, {"timecode": "03:53", "description": "Первое появление кенгуру — 'кенгуру я не видела, прикольный'"}, {"timecode": "06:08", "description": "Крафт мягкой игрушки слона из шерсти и бамбука — первая демонстрация механики"}, {"timecode": "06:40", "description": "Именование Бублика и Жирка — первые имена для зоопарка"}, {"timecode": "07:20", "description": "Первое появление крокодила и пугающий 'хобатяра'"}, {"timecode": "08:53", "description": "Первое появление орла и сокола — кусающийся, опасный"}, {"timecode": "12:18", "description": "Первое появление зоокипера (NPC-работника) — главный сюжетный поворот"}, {"timecode": "14:42", "description": "Знакомство с торговлей зоокипера — поилки, машины, яйца"}, {"timecode": "15:29", "description": "Покупка машины (картинга) у зоокипера"}, {"timecode": "16:30", "description": "Покупка яйца второго зоокипера Анюты — появление пары"}, {"timecode": "18:10", "description": "Появление NPC Шурика — работника зоопарка и его предложения декора"}, {"timecode": "20:31", "description": "Первое открытие что у NPC Анюты можно покупать разный корм для животных"}, {"timecode": "21:13", "description": "Раскрытие механики корма: carnivore/herbivore — это виды кормов"}, {"timecode": "23:14", "description": "Первая встреча с тарантулом — отравил, нельзя посадить в клетку"}, {"timecode": "24:57", "description": "Привязка пары орлов, попытка размножения, первый орёл приручился сразу"}, {"timecode": "32:35", "description": "Не получается размножать крокодилов мясом, странное поведение"}, {"timecode": "32:51", "description": "Крафт baby formula (бутылочка с молоком, сахар, ягоды, яйца) — НОВАЯ МЕХАНИКА"}, {"timecode": "33:27", "description": "Успешное превращение крокодильчика в вечного малыша через baby formula"}, {"timecode": "35:35", "description": "Появление лошади-скелета и невероятная гроза с молнией в ясный день"}, {"timecode": "37:59", "description": "Первая встреча с жирафами разных пород и туканами"}, {"timecode": "38:07", "description": "Первое появление жирафов разных пород и туканов в саванне"}, {"timecode": "40:32", "description": "Именование жирафов Гришав/Лестница/Сафари — фирменные шутливые имена"}, {"timecode": "40:33", "description": "Креативные имена жирафам: Гришав (как шкаф), Лестница, Сафари"}, {"timecode": "44:14", "description": "Первое появление ленивцев в джунглях — новое животное"}, {"timecode": "44:33", "description": "Драматичный момент — один ленивец погиб в воде"}, {"timecode": "46:30", "description": "Появление обезьян и стаи, агрессивная мама и детёныш"}, {"timecode": "50:18", "description": "Появление 4-го зоокипера Валеры — блондин в розовых шортах"}, {"timecode": "52:33", "description": "Первое появление крафта колёс-качелей для обезьян"}, {"timecode": "58:04", "description": "Загадка-вопрос зрителю про песочный вольер и появление зебр (включая радужную)"}, {"timecode": "58:09", "description": "Радужная зебра — первое появление эксклюзивного животного"}, {"timecode": "58:36", "description": "Моника-обезьяна сбежала из вольера и открывает двери"}, {"timecode": "59:22", "description": "Первое появление тигров/львов с детёнышем, агрессивная атака"}, {"timecode": "61:08", "description": "Первое появление вурдолаков-собак и приручение их мясом"}, {"timecode": "62:27", "description": "Возвращение домой с табуном животных, кормление детёнышей молоком"}, {"timecode": "63:21", "description": "Именование львов: Алекс, Клео, Симба, Мустафа"}, {"timecode": "64:25", "description": "Имя зебрёнка Пешеходный переход и большой лев из маленьких"}, {"timecode": "67:03", "description": "Первое открытие что фламинго умеют летать"}, {"timecode": "69:57", "description": "Первая попытка оседлать дельфина и плыть на нём"}, {"timecode": "72:25", "description": "Открытие книжечки-определителя и сифаки/лемуры Мадагаскара"}, {"timecode": "78:10", "description": "Имена панд Инь, Янь, Дзэн — медитация в вольере"}, {"timecode": "81:02", "description": "Имена для фламинго: Роза, Пинки, Валера, шутка про неподходящее имя"}, {"timecode": "81:11", "description": "Имя фламинго Валера — отсылка к началу серии"}, {"timecode": "81:39", "description": "Решение построить дом для сотрудников-зоокиперов"}, {"timecode": "83:42", "description": "Танцпол в общаге с нотным блоком и разноцветным ковром"}, {"timecode": "86:11", "description": "Первое появление полярного медведя и попытка покормить мясом"}, {"timecode": "88:23", "description": "Первое появление снежного леопарда из темноты — испуг"}, {"timecode": "89:38", "description": "Обнаружение разноцветных леопардов, голубоглазый малыш"}, {"timecode": "93:18", "description": "Снежный леопард Тимон — милашка-агрессор, история с покусом"}, {"timecode": "94:30", "description": "Первое появление пингвинов в воде, восторг от того что они плавают"}, {"timecode": "95:30", "description": "Первое появление рыжих/японских панд в дикой природе"}, {"timecode": "98:58", "description": "Анонс охоты за попугаями и постройка красного попугайского бунгало"}, {"timecode": "99:30", "description": "Финал: посадка бамбука пандам, попугайское бунгало готово, переход к попугаям"}];
+
+const $cards = document.getElementById('cards');
+const $empty = document.getElementById('empty');
+const $search = document.getElementById('search');
+const $hideDone = document.getElementById('hide-done');
+const $doneCount = document.getElementById('done-count');
+const $totalCount = document.getElementById('total-count');
+const $keepList = document.getElementById('keep-list');
+
+let currentFilter = 'all';
+
+function key(idx) { return 'zoocut-' + idx; }
+function isDone(idx) { return localStorage.getItem(key(idx)) === '1'; }
+
+function priorityLabel(p) { return p === 'must' ? 'Must' : 'Should'; }
+
+function renderCards() {
+  $cards.innerHTML = '';
+  CUTS.forEach(cut => {
+    const done = isDone(cut.idx);
+    const card = document.createElement('article');
+    card.className = 'card' + (done ? ' done' : '');
+    card.dataset.idx = cut.idx;
+    card.dataset.priority = cut.priority;
+
+    card.innerHTML = `
+      <div class="card-check">
+        <input type="checkbox" ${done ? 'checked' : ''} aria-label="Отметить выполненным">
+      </div>
+      <div class="card-content">
+        <div class="meta-row">
+          <time class="timecode">${cut.start}<span class="arrow">→</span>${cut.end}</time>
+          <span class="dur">${cut.duration_text}</span>
+          <span class="badge badge-${cut.priority}">${priorityLabel(cut.priority)}</span>
+        </div>
+        <h3>${escapeHTML(cut.title)}</h3>
+        <p>${cut.body}</p>
+        <button class="copy-btn" type="button" data-copy="${cut.copy_text}">Скопировать тайм-коды</button>
+      </div>
+    `;
+
+    const cb = card.querySelector('input[type=checkbox]');
+    cb.addEventListener('change', () => {
+      if (cb.checked) localStorage.setItem(key(cut.idx), '1');
+      else localStorage.removeItem(key(cut.idx));
+      card.classList.toggle('done', cb.checked);
+      updateProgress();
+    });
+
+    const btn = card.querySelector('.copy-btn');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(cut.copy_text);
+        const orig = btn.textContent;
+        btn.textContent = 'Скопировано';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1200);
+      } catch (e) {
+        btn.textContent = 'Не удалось';
+        setTimeout(() => { btn.textContent = 'Скопировать тайм-коды'; }, 1500);
+      }
+    });
+
+    $cards.appendChild(card);
+  });
+}
+
+function escapeHTML(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function renderKeeps() {
+  $keepList.innerHTML = '';
+  KEEPS.forEach(k => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="keep-tc">${escapeHTML(k.timecode)}</span><span class="keep-desc">${escapeHTML(k.description)}</span>`;
+    $keepList.appendChild(li);
+  });
+}
+
+function applyFilters() {
+  const q = $search.value.trim().toLowerCase();
+  let visible = 0;
+  $cards.querySelectorAll('.card').forEach(card => {
+    const prio = card.dataset.priority;
+    const txt = card.textContent.toLowerCase();
+    const priorityOK = currentFilter === 'all' || prio === currentFilter;
+    const searchOK = !q || txt.includes(q);
+    const show = priorityOK && searchOK;
+    card.classList.toggle('hidden', !show);
+    if (show && !(card.classList.contains('done') && $hideDone.checked)) visible++;
+  });
+  $empty.style.display = visible === 0 ? 'block' : 'none';
+}
+
+function updateProgress() {
+  const done = CUTS.filter(c => isDone(c.idx)).length;
+  $doneCount.textContent = done;
+  applyFilters();
+}
+
+document.querySelectorAll('.seg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+$search.addEventListener('input', applyFilters);
+
+$hideDone.addEventListener('change', () => {
+  $cards.classList.toggle('hide-done', $hideDone.checked);
+  applyFilters();
+});
+
+renderCards();
+renderKeeps();
+updateProgress();
+</script>
+
+</body>
+</html>
